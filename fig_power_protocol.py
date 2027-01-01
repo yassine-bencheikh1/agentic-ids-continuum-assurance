@@ -6,6 +6,11 @@ Illustrative Prospective Sample-Size and Power Analysis for Section 6.2:
 STRICTLY ANALYTICAL / PROSPECTIVE POWER CALCULATION:
 Illustrates design-stage sample-size requirements under explicit parametric assumptions;
 no empirical system results are simulated or claimed.
+
+Required Python packages:
+  - numpy >= 2.0 (tested with 2.4.4)
+  - scipy >= 1.13 (tested with 1.17.1)
+  - matplotlib >= 3.8 (tested with 3.10.8)
 """
 
 import numpy as np
@@ -13,22 +18,24 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from scipy.stats import norm
 
-# Publication styling
+# Publication styling (native width 6.5 in keeps printed labels >= 8 pt at ~5.42 in
+# elsarticle preprint width, and ~9.5-10.2 pt at 3p/5p full width).
 mpl.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Times New Roman", "DejaVu Serif"],
-    "font.size": 8.5,
-    "axes.titlesize": 9.0,
-    "axes.labelsize": 8.5,
-    "legend.fontsize": 7.2,
-    "xtick.labelsize": 7.8,
-    "ytick.labelsize": 7.8,
+    "font.size": 10.0,
+    "axes.titlesize": 10.0,
+    "axes.labelsize": 9.8,
+    "legend.fontsize": 8.2,
+    "xtick.labelsize": 9.0,
+    "ytick.labelsize": 9.0,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
 
+# Colorblind-safe Okabe-Ito palette
 C_BLUE = "#0072B2"
 C_VERMILION = "#D55E00"
 C_GREEN = "#009E73"
@@ -108,66 +115,66 @@ def main():
     eps_grid_deg = np.linspace(0.011, 0.040, 291)
     n80_slight_deg = n_required_iut(eps_grid_deg, r0_iut, -0.004, rho_pair_iut, deff_iut, 0.80, k_comp=k_comp)
 
-    idx_e01 = np.argmin(np.abs(eps_grid - 0.010))
-    idx_e02 = np.argmin(np.abs(eps_grid - 0.020))
-    idx_ed015 = np.argmin(np.abs(eps_grid_deg - 0.015))
+    idx_e01 = int(np.argmin(np.abs(eps_grid - 0.010)))
+    idx_e02 = int(np.argmin(np.abs(eps_grid - 0.020)))
+    idx_ed015 = int(np.argmin(np.abs(eps_grid_deg - 0.015)))
     print("=== SCRIPT 2: ILLUSTRATIVE PROSPECTIVE POWER SUMMARY ===")
-    print(f"Hypothesis 1 (p0={p0_h1}, delta_H={delta_H}, rho_pair={rho_pair_h1}, z_crit={norm.ppf(1-alpha_fwer/6):.4f}):")
+    print(f"Hypothesis 1 (p0={p0_h1:.3f}, delta_H={delta_H:.3f}, rho_pair={rho_pair_h1:.3f}, z_crit={norm.ppf(1-alpha_fwer/6):.4f}):")
     print(f"  N for 80% power (Delta p=0.12, DEFF=1.0): {n80_d12_iid}")
     print(f"  N for 80% power (Delta p=0.12, DEFF=1.5): {n80_d12_cl}")
     print(f"  N for 80% power (Delta p=0.10, DEFF=1.5): {n80_d10_cl}")
     print(f"  N for 80% power (Delta p=0.15, DEFF=1.5): {n80_d15_cl}")
-    print(f"Conjunctive 5-Component IUT (r0={r0_iut}, rho_pair={rho_pair_iut}, DEFF={deff_iut}, alpha=0.05):")
+    print(f"Conjunctive 5-Component IUT (r0={r0_iut:.3f}, rho_pair={rho_pair_iut:.3f}, DEFF={deff_iut:.3f}, alpha=0.050):")
     print(f"  Per-component power target for 80% conjunctive = {0.80**(1/5):.4f}")
-    print(f"  At eps_s = 0.010 (Delta S=0): N_80% = {int(np.ceil(n80_zero_drift[idx_e01]))}, N_90% = {int(np.ceil(n90_zero_drift[idx_e01]))}")
-    print(f"  At eps_s = 0.020 (Delta S=0): N_80% = {int(np.ceil(n80_zero_drift[idx_e02]))}, N_90% = {int(np.ceil(n90_zero_drift[idx_e02]))}")
+    print(f"  At eps_s = 0.010 (Delta S=0.000): N_80% = {int(np.ceil(n80_zero_drift[idx_e01]))}, N_90% = {int(np.ceil(n90_zero_drift[idx_e01]))}")
+    print(f"  At eps_s = 0.020 (Delta S=0.000): N_80% = {int(np.ceil(n80_zero_drift[idx_e02]))}, N_90% = {int(np.ceil(n90_zero_drift[idx_e02]))}")
     print(f"  At eps_s = 0.015 (Delta S=-0.004): N_80% = {int(np.ceil(n80_slight_deg[idx_ed015]))}")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.5, 3.15), dpi=300)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.5, 3.25), dpi=300)
 
     # Panel (a)
-    ax1.plot(N_grid, pw_d15_cl, color=C_GREEN, lw=1.8,
-             label=r"$\Delta p=0.15$, $\mathrm{DEFF}=1.5$")
+    ax1.plot(N_grid, pw_d15_cl, color=C_GREEN, lw=1.9,
+             label=r"$\Delta p{=}0.15$, DEFF$=1.5$")
     ax1.plot(N_grid, pw_d12_iid, color=C_BLUE, lw=1.8, ls="--",
-             label=r"$\Delta p=0.12$, $\mathrm{DEFF}=1.0$ (i.i.d.)")
+             label=r"$\Delta p{=}0.12$, i.i.d.")
     ax1.plot(N_grid, pw_d12_cl, color=C_AMBER, lw=2.0,
-             label=r"$\Delta p=0.12$, $\mathrm{DEFF}=1.5$")
-    ax1.plot(N_grid, pw_d10_cl, color=C_VERMILION, lw=1.8, ls="-.",
-             label=r"$\Delta p=0.10$, $\mathrm{DEFF}=1.5$")
+             label=r"$\Delta p{=}0.12$, DEFF$=1.5$")
+    ax1.plot(N_grid, pw_d10_cl, color=C_VERMILION, lw=1.9, ls="-.",
+             label=r"$\Delta p{=}0.10$, DEFF$=1.5$")
     ax1.axhline(0.80, color=C_DARK, lw=1.0, ls=":")
     ax1.axhline(0.90, color=C_DARK, lw=0.9, ls="--", alpha=0.55)
-    ax1.text(68, 0.815, "80% power", fontsize=7.1, color=C_DARK)
-    ax1.text(68, 0.915, "90% power", fontsize=7.1, color=C_DARK)
-    ax1.set_title(r"(a) Hypothesis 1 Power (Bonferroni $\alpha/3$, $\delta_H=0.05$)")
-    ax1.set_xlabel(r"Fixed Incident Sample Size $N_{\mathrm{inc}}$")
-    ax1.set_ylabel("Per-Contrast Statistical Power")
+    ax1.text(72, 0.818, "80%", fontsize=8.2, color=C_DARK)
+    ax1.text(72, 0.918, "90%", fontsize=8.2, color=C_DARK)
+    ax1.set_title(r"(a) H1 Power ($\alpha/3$, $\delta_H{=}0.05$)", pad=6)
+    ax1.set_xlabel(r"Incident Sample Size $N_{\mathrm{inc}}$")
+    ax1.set_ylabel("Per-Contrast Power")
     ax1.set_xlim(60, 800)
-    ax1.set_ylim(0.0, 1.03)
+    ax1.set_ylim(0.0, 1.04)
     ax1.grid(True, linestyle=":", alpha=0.45)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.95)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.94, handlelength=1.8, borderpad=0.35)
 
     # Panel (b)
     ax2.plot(eps_grid, n80_zero_drift, color=C_BLUE, lw=2.0,
-             label=r"80% conj. power ($\Delta S_j=0$)")
-    ax2.plot(eps_grid, n90_zero_drift, color=C_AMBER, lw=1.8, ls="--",
-             label=r"90% conj. power ($\Delta S_j=0$)")
-    ax2.plot(eps_grid_deg, n80_slight_deg, color=C_VERMILION, lw=1.8, ls="-.",
-             label=r"80% conj. power ($\Delta S_j=-0.004$)")
+             label=r"80%, $\Delta S_j{=}0$")
+    ax2.plot(eps_grid, n90_zero_drift, color=C_AMBER, lw=1.9, ls="--",
+             label=r"90%, $\Delta S_j{=}0$")
+    ax2.plot(eps_grid_deg, n80_slight_deg, color=C_VERMILION, lw=1.9, ls="-.",
+             label=r"80%, $\Delta S_j{=}{-}0.004$")
     ax2.set_yscale("log")
-    ax2.set_title(r"(b) 5-Component IUT Sample Size ($r_0=0.02$, $\mathrm{DEFF}=1.5$)")
+    ax2.set_title(r"(b) 5-Comp. IUT ($r_0{=}0.02$)", pad=6)
     ax2.set_xlabel(r"Non-Inferiority Margin $\epsilon_s$")
-    ax2.set_ylabel(r"Required Incidents / Trials $N$ (log scale)")
+    ax2.set_ylabel(r"Trials / Component $N$ (log)")
     ax2.set_xlim(0.008, 0.040)
     ax2.set_ylim(100, 18000)
     ax2.grid(True, which="both", linestyle=":", alpha=0.45)
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.95)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.94, handlelength=1.8, borderpad=0.35)
 
     fig.suptitle(
         "Illustrative Prospective Power Analysis (Section 6.2 Protocol; Not Empirical Data)",
-        fontsize=8.2, style="italic", color=C_DARK, y=0.995
+        fontsize=9.2, style="italic", color=C_DARK, y=0.985,
     )
-    plt.tight_layout(rect=[0, 0, 1, 0.955])
-    plt.savefig("fig_power_protocol.pdf", format="pdf", bbox_inches="tight")
+    fig.subplots_adjust(left=0.105, right=0.975, top=0.835, bottom=0.165, wspace=0.31)
+    plt.savefig("fig_power_protocol.pdf", format="pdf", bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
 
 
